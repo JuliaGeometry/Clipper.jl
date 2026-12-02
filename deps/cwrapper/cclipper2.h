@@ -1,5 +1,5 @@
 // cclipper2.h — C ABI for the Clipper2 polygon clipping and offsetting
-// library (https://github.com/AngusJohnson/Clipper2), for FFI consumers such
+// library (https://github.com/PolyClipping/Clipper2), for FFI consumers such
 // as Julia's ccall. Implemented by cclipper2.cpp (built by Clipper2_jll as
 // libcclipper2, with USINGZ, linked against libClipper2Z).
 //

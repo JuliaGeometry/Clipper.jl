@@ -82,7 +82,9 @@ end
     execute(o::ClipperOffset, delta) -> Paths64
 
 Offset all added paths by `delta` (positive inflates, negative deflates) and return
-the result.
+the result. Throws [`ClipperError`](@ref) if Clipper2 fails the offset: when the
+result would leave its coordinate range (±2^61), or round joins would need more
+steps than it can build.
 """
 function execute(o::ClipperOffset, delta::Real)
     sink = _PathsSink(Point64)
