@@ -1,5 +1,5 @@
 // cclipper2.cpp — C ABI for the Clipper2 polygon clipping and offsetting
-// library (https://github.com/AngusJohnson/Clipper2), for FFI consumers such
+// library (https://github.com/PolyClipping/Clipper2), for FFI consumers such
 // as Julia's ccall. The interface contract — calling conventions, ownership,
 // error reporting, and the frozen enum values — is documented in cclipper2.h,
 // which is installed alongside Clipper2's own headers.
@@ -447,6 +447,13 @@ DLL_PUBLIC bool CDECL clipperoffset_execute(clipperoffset *ptr, double delta,
     return guarded(false, [&] {
         Clipper2Lib::Paths64 solution;
         engine(ptr)->Execute(delta, solution);
+        // Clipper2 fails an offset that would leave its coordinate range, or
+        // whose arcs need more steps than it can build, with an empty solution
+        // and a nonzero ErrorCode.
+        if (int code = engine(ptr)->ErrorCode()) {
+            fprintf(stderr, "cclipper2: offset failed (Clipper2 error code %d)\n", code);
+            return false;
+        }
         send_paths(solution, closed_out, append);
         return true;
     });

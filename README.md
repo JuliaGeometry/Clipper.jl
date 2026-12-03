@@ -1,6 +1,6 @@
 # Clipper.jl (Clipper2 wrapper)
 
-A Julia wrapper for [Clipper2](https://github.com/AngusJohnson/Clipper2)'s
+A Julia wrapper for [Clipper2](https://github.com/PolyClipping/Clipper2)'s
 integer-coordinate polygon clipping and offsetting API.
 
 ## API
@@ -157,10 +157,9 @@ contours are required.
 The C shim `libcclipper2` comes from `cclipper2_jll`, built by the Yggdrasil
 recipe [`C/cclipper2`](https://github.com/JuliaPackaging/Yggdrasil/tree/master/C/cclipper2)
 from `deps/cwrapper/` at a pinned Clipper.jl commit. It links `libClipper2Z` from
-`Clipper2_jll`: Clipper2 2.0.1 with the
-[`C/Clipper2` patches](https://github.com/JuliaPackaging/Yggdrasil/tree/master/C/Clipper2/bundled/patches),
-built with `USINGZ` and `CLIPPER2_HI_PRECISION`. The Z-provenance tests depend on
-`z-fill-join-split.patch` and fail against a stock Clipper2 build.
+`Clipper2_jll`: Clipper2 3.0.0 built with `USINGZ` and `CLIPPER2_HI_PRECISION`.
+The Z-provenance tests need Clipper2 3.0 or later, which applies the Z callback
+to the vertices its join and split paths create.
 
 Changes to `deps/cwrapper/` take effect only once a new `cclipper2_jll` is built
 from them. To test such changes locally, build `cclipper2.cpp` with the recipe's

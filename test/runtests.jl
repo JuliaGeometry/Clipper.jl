@@ -212,6 +212,12 @@ const RECT = Point64[Point64(0, 0), Point64(10, 0), Point64(10, 10), Point64(0, 
         @test length(bev) == 1
         @test length(bev[1]) == 8
         @test abs(area(bev[1])) == 350.0
+
+        # Clipper2 fails an offset past its coordinate range (±2^61), and so does
+        # `execute`, instead of returning an empty result.
+        o5 = ClipperOffset()
+        add_path!(o5, RECT, JoinTypeMiter, EndTypePolygon)
+        @test_throws ClipperError execute(o5, 3.0e18)
     end
 
     @testset "Free functions" begin
@@ -408,8 +414,8 @@ const RECT = Point64[Point64(0, 0), Point64(10, 0), Point64(10, 10), Point64(0, 
 
     @testset "Z provenance through join/split paths" begin
         # A z of zero here would mean an engine path applied no z policy. This
-        # geometry reaches one of the patched join/split paths whether Clipper2
-        # truncates or rounds (CLIPPER2_HI_PRECISION) intersection points.
+        # geometry reaches one of the join/split paths that skipped the z
+        # callback before Clipper2 3.0, with or without CLIPPER2_HI_PRECISION.
         subject = Point64Z[
             Point64Z(19, 14, 1001), Point64Z(27, 5, 1002),
             Point64Z(6, 27, 1003), Point64Z(24, 38, 1004),
@@ -430,7 +436,7 @@ const RECT = Point64[Point64(0, 0), Point64(10, 0), Point64(10, 10), Point64(0, 
         @test zof[(19, 14)] == 1001
         @test zof[(24, 38)] == 1004
         @test zof[(6, 27)] == 1003
-        @test zof[(20, 12)] == Z_INTERSECTION  # 0 without the Clipper2 patch
+        @test zof[(20, 12)] == Z_INTERSECTION  # 0 before Clipper2 3.0
         @test !any(p -> p.z == 0, result)
     end
 
